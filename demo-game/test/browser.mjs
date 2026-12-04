@@ -231,6 +231,10 @@ async function inPanel() {
     await press("#chips button"); await press("#send"); await waiting();
     check("it takes a command", (await output()).includes("You pick up: pendant"));
     await sleep(500);
+    // The frame is only as wide as the content, so an outline reaching past an edge element is cut off.
+    const cut = await js(`(()=>{const d=${FRAME}.contentDocument,width=d.documentElement.clientWidth;return [".bar","#out","#chips button","#hint"].map(sel=>{const e=d.querySelector(sel),f=sel===".bar"?d.getElementById("cmd"):e;f.focus({focusVisible:true,preventScroll:true});const s=d.defaultView.getComputedStyle(e),r=e.getBoundingClientRect(),reach=Math.max(0,parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth)),box=sel==="#out"?e.parentElement.getBoundingClientRect():{left:0,right:width};return s.outlineStyle==="none"?sel+" has no outline":r.left-reach<box.left-.5||r.right+reach>box.right+.5?sel+" is cut off":""}).filter(Boolean)})()`);
+    check("focus outlines are drawn whole", cut.length === 0, cut.join(", "));
+    await sleep(500);
     const m = await js(`(()=>{const s=document.getElementById("sheet"),f=${FRAME},d=f.contentDocument;return {over:s.scrollWidth-s.clientWidth,gap:Math.abs(f.clientHeight-d.getElementById("demo").getBoundingClientRect().height),inner:d.documentElement.scrollHeight-f.clientHeight,wide:d.documentElement.scrollWidth-f.clientWidth,after:!!(s.querySelectorAll(".block")[1].compareDocumentPosition(s.querySelector(".demo"))&4),heading:d.querySelector("h1").offsetHeight}})()`);
     check("below How it works, fitted, with no inner scrollbar", m.after && m.over <= 0 && m.gap <= 2 && m.inner <= 1 && m.wide <= 0 && m.heading === 0, JSON.stringify(m));
     await js(`document.querySelector("#sheet .demo").scrollIntoView({block:"start"})`); await sleep(400);
