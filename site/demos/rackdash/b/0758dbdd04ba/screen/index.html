@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1024, height=600, initial-scale=1">
+<title>Rack</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="screen">
+  <header id="bar" class="bar">
+    <div class="clock"><span id="time">--:--</span><span id="date"></span></div>
+    <a id="rackbtn" class="rackbtn" href="#/rack" hidden>Rack</a>
+    <div id="summary" class="summary" data-status="unknown"><i class="dot"></i><span id="summary-text">Connecting…</span></div>
+  </header>
+
+  <main id="grid" class="grid"></main>
+
+  <!-- Drill-down pages (door open): #/host/<id>, #/vm/101, #/pod/<ns>/<name>, #/rack … -->
+  <section id="page" class="page" hidden>
+    <header class="phead">
+      <button id="back" class="back" type="button" aria-label="Back">‹</button>
+      <nav id="crumbs" class="crumbs"></nav>
+      <span id="pstatus" class="pstatus" data-status="unknown"><i class="dot"></i><span id="pstatus-text"></span></span>
+      <span id="pupdated" class="pupdated"></span>
+    </header>
+    <div id="pbody" class="pbody"></div>
+  </section>
+
+  <section id="night" class="night" hidden>
+    <div id="night-time" class="night-time">--:--</div>
+    <div id="night-dots" class="night-dots"></div>
+    <div id="night-alert" class="night-alert"></div>
+  </section>
+</div>
+
+<section id="takeover" class="takeover" hidden>
+  <div class="tk-kicker" id="tk-kicker">Down</div>
+  <h1 id="tk-title"></h1>
+  <p class="tk-where" id="tk-where"></p>
+  <p class="tk-msg" id="tk-msg"></p>
+  <p class="tk-more" id="tk-more"></p>
+  <p class="tk-ok" id="tk-ok"></p>
+  <p class="tk-tap" id="tk-tap">Tap to acknowledge</p>
+</section>
+
+<section id="lost" class="lost" hidden>
+  <h1>Dashboard backend unreachable</h1>
+  <p id="lost-since"></p>
+  <p class="lost-retry">Retrying every few seconds. The page comes back by itself.</p>
+</section>
+
+<script src="shim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

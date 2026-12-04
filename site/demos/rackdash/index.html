@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rackdash demo · Arthur Jacobs</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="b/0758dbdd04ba/demo.css">
+</head>
+<body>
+<main id="demo">
+  <header>
+    <a class="back" href="/">← Back to the portfolio</a>
+    <h1>Rackdash live demo</h1>
+    <p class="invented">This is a made-up lab. Every name, address and reading here is invented.</p>
+  </header>
+
+  <div id="stage">
+    <div id="frame">
+      <img id="poster" src="b/0758dbdd04ba/fallback.png" alt="" width="1024" height="600">
+      <iframe id="screen" title="Rackdash dashboard" width="1024" height="600" hidden></iframe>
+      <div id="cover">
+        <button id="start" type="button">Tap to start</button>
+        <p id="loading" role="status" hidden>Starting Python in your browser, step <span id="stage-name"></span></p>
+      </div>
+    </div>
+    <p class="turn">Turn your phone sideways for a bigger screen.</p>
+    <div class="controls">
+      <button id="break" type="button" disabled>Break something</button>
+      <section class="phone" aria-live="polite">
+        <h2>Phone notifications</h2>
+        <ul id="notes"></ul>
+      </section>
+    </div>
+  </div>
+
+  <div id="fallback" hidden>
+    <p>The live demo couldn't load, so here is a picture of the dashboard.</p>
+    <img id="fallback-img" alt="The Rackdash overview screen" width="1024" height="600">
+  </div>
+</main>
+<script src="b/0758dbdd04ba/demo.js"></script>
+</body>
+</html>

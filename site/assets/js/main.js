@@ -63,10 +63,19 @@ $$("[data-open]").forEach(el=>el.addEventListener("click",()=>{
   sheet.innerHTML='<div class="grab"></div><button type="button" class="x" aria-label="Close">×</button>';
   sheet.append(...Array.from(src.childNodes,n=>n.cloneNode(true)));
   sheet.setAttribute("aria-label",$("h3",sheet).textContent);
+  const demos=$$("[data-demo]",sheet);sheet.classList.toggle("wide",demos.length>0);
   sheet.showModal();sheet.scrollTop=0;document.body.classList.add("open");
+  demos.forEach(mount);
   if(!still.matches)sheet.animate([{transform:delta(),opacity:.3},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.22,1.12,.36,1)"});
 }));
-function done(){sheet.close();closing=false;if(opener)opener.focus({preventScroll:true})}
+/* A live demo loads only while its panel is open: it is several megabytes and keeps running. */
+function mount(box){
+  const f=document.createElement("iframe");f.title="Rackdash demo";
+  f.addEventListener("load",()=>f.contentWindow.addEventListener("keydown",e=>{if(e.key==="Escape")close()}));
+  f.src=box.dataset.demo;box.append(f);
+}
+const unmount=()=>$$("[data-demo]",sheet).forEach(box=>box.replaceChildren());
+function done(){unmount();sheet.close();closing=false;if(opener)opener.focus({preventScroll:true})}
 function close(){
   if(closing||!sheet.open)return;
   document.body.classList.remove("open");
@@ -79,7 +88,7 @@ let pressedOutside=false;
 sheet.addEventListener("pointerdown",e=>{pressedOutside=outside(e)});
 sheet.addEventListener("click",e=>{if(e.target.closest(".x")||(pressedOutside&&outside(e)))close()});
 sheet.addEventListener("cancel",e=>{e.preventDefault();close()});
-sheet.addEventListener("close",()=>{document.body.classList.remove("open");closing=false});
+sheet.addEventListener("close",()=>{unmount();document.body.classList.remove("open");closing=false});
 
 /* ---------- hosting graph ---------- */
 const cv=$("#map"),g=cv&&cv.getContext("2d");

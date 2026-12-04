@@ -74,11 +74,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .row{position:relative;border-top:1px solid var(--sep);display:grid;grid-template-columns:46px 1fr 14px;gap:16px;align-items:start;padding:22px}
 .row:first-child{border-top:0}
 .row.opens:hover{background:var(--chip)}
-.open{align-self:center;background:none;border:0;cursor:pointer;font-family:inherit}
-.more::after,.open::after{content:"";position:absolute;inset:0}
-.more:focus-visible,.open:focus-visible{outline:0}
+button.open{align-self:center;background:none;border:0;cursor:pointer;font-family:inherit}
+.more::after,button.open::after{content:"";position:absolute;inset:0}
+.more:focus-visible,button.open:focus-visible{outline:0}
 .card:has(.more:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
-.row:has(.open:focus-visible){outline:2px solid var(--blue);outline-offset:-3px}
+.row:has(button.open:focus-visible){outline:2px solid var(--blue);outline-offset:-3px}
 .row.brief{align-items:center;padding:16px 22px}
 .av{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
 .av-pickl{background:#0a84ff}.av-uob{background:#8e5cf7}.av-society{background:#ff7a45}.av-guild{background:#22b8a6}.av-cyberfirst{background:#5e6ad2}.av-ict{background:#8a8f9c}
@@ -96,6 +96,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .foot a{color:inherit}
 
 dialog{margin:auto;width:min(820px,94vw);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:36px;padding:14px 32px 32px;color:var(--ink);background:rgba(255,255,255,.72);backdrop-filter:blur(44px) saturate(190%);-webkit-backdrop-filter:blur(44px) saturate(190%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 40px 100px rgba(0,0,0,.35)}
+dialog.wide{width:min(1000px,94vw)}
+.demo{margin-top:14px}.demo iframe{display:block;width:100%;height:420px;border:0}
 dialog::backdrop{background:rgba(12,14,28,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .grab{width:38px;height:5px;border-radius:9px;background:var(--faint);opacity:.45;margin:0 auto 22px}
 .x{position:sticky;float:right;top:4px;margin-right:-14px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(235,235,240,.9);color:var(--ink);font-size:19px;cursor:pointer;z-index:2}
@@ -112,7 +114,7 @@ dialog>.chips{margin-top:18px}
 .js .details{display:none}
 .details{width:min(1040px,94vw);margin:0 auto 40px;display:grid;gap:14px}
 .detail{padding:28px}.detail>.chips{margin-top:14px}.detail h3{font-size:26px;margin-top:6px}
-html:not(.js) .more,html:not(.js) .open,html:not(.js) .seg,html:not(.js) .map{display:none}
+html:not(.js) .more,html:not(.js) button.open,html:not(.js) .seg,html:not(.js) .map{display:none}
 
 /* one highlight per group that glides between items */
 .slide{isolation:isolate}.ctas.slide{position:relative}

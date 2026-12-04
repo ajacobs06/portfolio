@@ -10,7 +10,7 @@ server {
 
     gzip on;
     gzip_comp_level 5;
-    gzip_types text/css application/javascript image/svg+xml application/json text/plain;
+    gzip_types text/css application/javascript text/javascript application/wasm image/svg+xml application/json text/plain;
 
     include /etc/nginx/snippets/security-headers.conf;
 
@@ -28,7 +28,32 @@ server {
         try_files $uri =404;
     }
 
+    # Rackdash demo (built by the rackdash repo's demo/export.py).
+    location = /demos/rackdash {
+        absolute_redirect off;
+        return 301 /demos/rackdash/;
+    }
+
+    location ^~ /demos/rackdash/ {
+        include /etc/nginx/snippets/demo-headers.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Versioned paths. No `always`, so a 404 during a rollout isn't marked cacheable.
+    location ^~ /demos/rackdash/b/ {
+        include /etc/nginx/snippets/demo-headers.conf;
+        add_header Cache-Control "public, max-age=3600";
+    }
+
+    location ^~ /demos/rackdash/pyodide-314.0.8/ {
+        include /etc/nginx/snippets/demo-headers.conf;
+        add_header Cache-Control "public, max-age=3600";
+        location ~ \.mjs$ { default_type text/javascript; }
+    }
+
+    # Pages name their stylesheet by version, so a page reused from cache brings back the old one.
     location / {
+        expires -1;
         try_files $uri $uri/ =404;
     }
 
