@@ -9,6 +9,7 @@ import java.io.PrintStream;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 
+import textadventure.gameobjects.Equipment;
 import textadventure.gameobjects.GameObject;
 import textadventure.gameobjects.GameState;
 import textadventure.gameobjects.Room;
@@ -71,7 +72,21 @@ public class WebMain {
                     .append(",\"exits\":").append(ids(room.getExits())).append('}');
             separator = ",";
         }
-        return out.append("}}").toString();
+        return out.append("},\"spent\":").append(buttonSpent(game)).append('}').toString();
+    }
+
+    /** The ring's start button works once, even if there was no bot to fight with. */
+    private static boolean buttonSpent(GameState game) {
+        boolean spent = used(game.getPlayer().getEquipment());
+        for (Room room : Rooms.of(game.getMap())) spent |= used(room.getEquipments());
+        return spent;
+    }
+
+    private static boolean used(List<Equipment> equipment) {
+        for (Equipment e : equipment) {
+            if (e.getId().equals("sf") && e.getUseInformation().isUsed()) return true;
+        }
+        return false;
     }
 
     /** The ids of the objects a player can see. Ids are short plain words, so need no escaping. */
