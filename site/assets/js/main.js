@@ -55,18 +55,18 @@ layout();
 slider($(".seg"),filters,"white",()=>$('.seg button[aria-pressed="true"]'));
 
 /* ---------- breakdown panel ---------- */
-const sheet=$("#sheet");let from=null,closing=false;
+const sheet=$("#sheet");let from=null,opener=null,closing=false;
 const delta=()=>{const a=from.getBoundingClientRect(),b=sheet.getBoundingClientRect();return `translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width},${a.height/b.height})`};
 $$("[data-open]").forEach(el=>el.addEventListener("click",()=>{
   const src=document.getElementById(el.dataset.open);if(!src||!sheet.showModal)return;
-  from=el;
+  from=el.closest(".card,.row");opener=el;
   sheet.innerHTML='<div class="grab"></div><button type="button" class="x" aria-label="Close">×</button>';
   sheet.append(...Array.from(src.childNodes,n=>n.cloneNode(true)));
   sheet.setAttribute("aria-label",$("h3",sheet).textContent);
   sheet.showModal();sheet.scrollTop=0;document.body.classList.add("open");
   if(!still.matches)sheet.animate([{transform:delta(),opacity:.3},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.22,1.12,.36,1)"});
 }));
-function done(){sheet.close();closing=false;if(from)from.focus({preventScroll:true})}
+function done(){sheet.close();closing=false;if(opener)opener.focus({preventScroll:true})}
 function close(){
   if(closing||!sheet.open)return;
   document.body.classList.remove("open");
