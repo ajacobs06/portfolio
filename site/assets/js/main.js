@@ -127,8 +127,11 @@ function loop(){raf=0;draw();if(onScreen&&!document.hidden&&(packets.length||hea
 function wake(){if(!raf)raf=requestAnimationFrame(loop)}
 
 const readout=$("#readout");
+let lastPing=-Infinity;
 function ping(){
   const t0=performance.now();
+  if(t0-lastPing<2000)return; /* one trail at a time: a trail takes about 1.7s to reach its node */
+  lastPing=t0;
   fetch("/served-by",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||!d.node||!d.pod||d.node.includes("$"))return;
     const ms=Math.max(1,Math.round(performance.now()-t0)),col=seat(d.pod,d.node);
