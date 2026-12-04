@@ -1,0 +1,13 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+<groupId>dev.ajacobs</groupId><artifactId>text-game-demo</artifactId><version>1</version>
+<properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding><teavm.version>0.17.1</teavm.version></properties>
+<dependencies>
+ <dependency><groupId>org.teavm</groupId><artifactId>teavm-classlib</artifactId><version>${teavm.version}</version></dependency>
+ <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso-apis</artifactId><version>${teavm.version}</version></dependency>
+</dependencies>
+<build><plugins>
+ <plugin><groupId>org.teavm</groupId><artifactId>teavm-maven-plugin</artifactId><version>${teavm.version}</version>
+  <executions><execution><goals><goal>compile</goal></goals><phase>process-classes</phase>
+  <configuration><mainClass>textadventure.WebMain</mainClass><minifying>true</minifying><strict>true</strict><asyncEnabled>true</asyncEnabled><optimizationLevel>ADVANCED</optimizationLevel><targetDirectory>${project.build.directory}/js</targetDirectory><targetFileName>classes.js</targetFileName></configuration></execution></executions>
+ </plugin>
+</plugins></build></project>
