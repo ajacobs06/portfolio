@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 REPO = "https://github.com/ajacobs06/Text-Based-Game.git"
-PINNED = "7a173ba0873f997c1ee04b72c5cfb47949ea8cd4"
+PINNED = "0aaa41b9808ee01469454e54f7fb45f6b5d4f355"
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "site/demos/text-game"

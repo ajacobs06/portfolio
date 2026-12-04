@@ -81,7 +81,6 @@
     }
 
     if (open("fr", "ex")) return here === "fr" ? step("move finalexit") : forward();
-    if (state.spent) return step("", "The start button only works once. Press Restart.");
 
     if (carried("js") && carried("an") && now >= ROOMS.indexOf("cl")) return step("combine joystick antenna");
 

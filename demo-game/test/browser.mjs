@@ -45,17 +45,12 @@ async function open(query = "") {
 }
 async function fresh() { await open("?go=1"); if (!(await waiting(20000))) throw new Error("game did not start: " + JSON.stringify(logs)); }
 
-// Follows the first suggestion until the final room. Returns "done", "spent" or "lost".
+// Follows the first suggestion until the final room. Returns "done", or where it got lost.
 async function autopilot(limit, cls) {
   for (let n = 0; n < limit; n++) {
     if ((await room()) === "finalroom") return "done";
     const last = (await output()).trimEnd().split("\n").pop();
     if (cls && /balance of both/.test(last)) { await say(cls); continue; }
-    const first = (await chips())[0];
-    if (first === "look room") {
-      await js(`${el("hint")}.click()`);
-      if (/only works once/.test(await js(`${el("hinttext")}.textContent`))) return "spent";
-    }
     await follow();
   }
   return `lost in ${await room()}: ${(await output()).slice(-600)}`;
@@ -121,16 +116,26 @@ async function standalone() {
   const lost = (await output()).includes("Player lost");
   check("a lost fight still reaches the ending", lost && (await autopilot(3)) === "done", (await output()).slice(-500));
 
-  // The ring button pressed before there is a bot: the page says to restart.
+  // The ring button pressed before there is a bot: it still works once the bot exists.
   await fresh();
   for (let i = 0; i < 60 && (await room()) !== "ring"; i++) await follow();
-  await say("get button"); await say("use button on ring"); await press("#hint");
-  check("an early button press is explained", (await js(`${el("hinttext")}.textContent`)) === "The start button only works once. Press Restart." && (await js(`${el("showme")}.hidden`)));
+  await say("get button"); await say("use button on ring");
+  check("an early button press is refused", (await output()).includes("You do not have a bot to fight with"));
+  const recovered = await autopilot(40);
+  check("the button still starts the fight later", recovered === "done", recovered);
+
+  // New output is added to the screen; what is already there is left alone.
+  await fresh();
+  await js(`(()=>{const o=${el("out")};window.first=o.firstChild;getSelection().setBaseAndExtent(o.firstChild,0,o.firstChild,7)})()`);
+  const selected = await js("getSelection().toString()");
+  await js(`${el("cmd")}.value="look room";${el("send")}.click()`); await waiting();
+  check("new lines leave earlier text and its selection in place", selected.length === 7 && (await js(`${el("out")}.firstChild===window.first && getSelection().toString()`)) === selected, await js("getSelection().toString()"));
 
   // Rescue: wander at random, then follow the suggestions.
   let seed = 1; const rnd = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
   const things = ["pendant", "key", "redbutton", "joystick", "antenna", "controller", "guitar", "cash", "finger", "robotbody", "circuit", "robot", "player", "button"];
-  const results = { done: 0, spent: 0 }, failures = [];
+  const failures = [];
+  let finished = 0;
   for (let s = 1; s <= 20; s++) {
     seed = s * 7919; await fresh();
     for (let i = 0; i < 60 && (await status()) === "waiting"; i++) {
@@ -144,9 +149,9 @@ async function standalone() {
       else await say(["use key on drawers", "use finger on container", "use guitar on street", "use redbutton on childsbedroom", "use pendant on welcomeroom"][rnd(5)]);
     }
     const end = await autopilot(80);
-    if (end in results) results[end]++; else failures.push(`seed ${s}: ${end}`);
+    if (end === "done") finished++; else failures.push(`seed ${s}: ${end}`);
   }
-  check(`20 wandering players are guided to the end or told to restart (${results.done} finished, ${results.spent} told to restart)`, failures.length === 0 && results.done > 0, failures.slice(0, 3).join("\n---\n"));
+  check(`20 wandering players are guided to the end (${finished} finished)`, finished === 20, failures.slice(0, 3).join("\n---\n"));
 
   // Tools carried into another room and dropped there.
   const followUntil = async (done) => { for (let i = 0; i < 60 && !(await done()); i++) await follow(); };

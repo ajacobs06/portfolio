@@ -17,7 +17,7 @@
   }
 
   function print(text) {
-    $("out").textContent += text;
+    $("out").append(text); // adds to the screen, leaving any selected text alone
     $("out").scrollTop = $("out").scrollHeight;
   }
 

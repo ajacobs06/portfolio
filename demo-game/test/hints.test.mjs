@@ -17,14 +17,14 @@ const START = {
   fr: { items: [], equip: ["sf"], exits: ["bfr"] },
   lr: { items: [], equip: [], exits: [] },
 };
-function state(room, { inv = [], equip = [], rooms = {}, ask = "command", spent = false } = {}) {
+function state(room, { inv = [], equip = [], rooms = {}, ask = "command" } = {}) {
   const all = structuredClone(START);
   for (const r of Object.values(all)) {
     r.items = r.items.filter((i) => !inv.includes(i));
     r.equip = r.equip.filter((e) => !equip.includes(e));
   }
   for (const [id, change] of Object.entries(rooms)) Object.assign(all[id], change);
-  return { ask, room, inv, equip, rooms: all, spent };
+  return { ask, room, inv, equip, rooms: all };
 }
 const step = (s) => { const { command, nudge } = nextStep(s); return [command, nudge]; };
 
@@ -90,18 +90,13 @@ test("the ring: combine, press the button, then leave", () => {
   assert.equal(step(state("fr", { inv: ["co", "ro"] }))[0], "combine robot controller");
   assert.equal(step(state("fr", { inv: ["pl"] }))[0], "get button");
   assert.equal(step(state("fr", { inv: ["pl"], equip: ["sf"] }))[0], "use button on ring");
-  assert.deepEqual(step(state("fr", { inv: ["pl"], equip: ["sf"], spent: true, rooms: { fr: { exits: ["bfr", "ex"] } } })), ["move finalexit", "The way home is open."]);
-});
-test("a button pressed too early can only be fixed by restarting", () => {
-  const s = state("fr", { inv: ["pl"], equip: ["sf"], spent: true });
-  assert.deepEqual(step(s), ["", "The start button only works once. Press Restart."]);
-  assert.deepEqual(nextStep(s).suggestions, ["look room", "help"]);
+  assert.deepEqual(step(state("fr", { inv: ["pl"], equip: ["sf"], rooms: { fr: { exits: ["bfr", "ex"] } } })), ["move finalexit", "The way home is open."]);
 });
 test("fight questions offer the choices", () => {
-  const pick = nextStep(state("fr", { ask: "class", spent: true }));
+  const pick = nextStep(state("fr", { ask: "class" }));
   assert.equal(pick.command, "warrior");
   assert.deepEqual(pick.suggestions, ["tank", "assassin", "warrior"]);
-  assert.deepEqual(nextStep(state("fr", { ask: "attack", spent: true })).suggestions, ["heavy", "light"]);
+  assert.deepEqual(nextStep(state("fr", { ask: "attack" })).suggestions, ["heavy", "light"]);
 });
 test("the final room ends with quit", () => {
   assert.equal(step(state("lr"))[0], "quit");
