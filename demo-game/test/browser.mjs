@@ -188,6 +188,18 @@ async function inPanel() {
   check("the main page still refuses to be framed", headers.get("x-frame-options") === "DENY" && headers.get("content-security-policy").includes("frame-ancestors 'none'"));
   const demoHeaders = (await fetch(panel + "/demos/text-game/")).headers;
   check("the demo may be framed by the site only", demoHeaders.get("x-frame-options") === "SAMEORIGIN" && demoHeaders.get("content-security-policy").includes("frame-ancestors 'self'"));
+  // Folders whose names change with their contents are kept for a year; pages and missing files are not.
+  const cache = async (url) => (await fetch(panel + url)).headers.get("cache-control");
+  const page = await (await fetch(panel + "/demos/text-game/")).text();
+  const rack = await (await fetch(panel + "/demos/rackdash/")).text();
+  const year = "public, max-age=31536000, immutable";
+  for (const url of [`/demos/text-game/${page.match(/b\/[0-9a-f]{12}/)[0]}/classes.js`, `/demos/rackdash/${rack.match(/b\/[0-9a-f]{12}/)[0]}/demo.js`, "/demos/rackdash/pyodide-314.0.8/pyodide.mjs"]) {
+    check(`kept for a year: ${url}`, (await cache(url)) === year, await cache(url));
+  }
+  check("demo pages are checked every time", (await cache("/demos/text-game/")) === "no-cache" && (await cache("/demos/rackdash/")) === "no-cache");
+  for (const url of ["/demos/text-game/b/000000000000/classes.js", "/demos/rackdash/b/000000000000/demo.js", "/demos/rackdash/pyodide-314.0.8/missing.mjs"]) {
+    check(`a missing file is not marked cacheable: ${url}`, !/max-age=[1-9]/.test((await cache(url)) || ""), await cache(url));
+  }
   const openCard = async (id) => { await js(`document.querySelector('[data-open="${id}"]').click()`); await sleep(800); };
   // The pause lets the dialog's close event run before the test clicks again.
   const closed = async () => {
@@ -210,6 +222,7 @@ async function inPanel() {
     check("the frame is titled for the game", (await js(`${FRAME}.title`)) === "Text game demo");
     await press("#start");
     check("the game starts in the panel", await waiting(20000), logs.join(" | "));
+    await sleep(300); // the frame resizes itself just after the game appears
     await press("#chips button"); await press("#send"); await waiting();
     check("it takes a command", (await output()).includes("You pick up: pendant"));
     await sleep(500);

@@ -39,15 +39,16 @@ server {
         add_header Cache-Control "no-cache" always;
     }
 
-    # Versioned paths. No `always`, so a 404 during a rollout isn't marked cacheable.
+    # Versioned paths: the folder name changes with the contents, so keep them for a year.
+    # No `always`, so a 404 during a rollout isn't marked cacheable.
     location ^~ /demos/rackdash/b/ {
         include /etc/nginx/snippets/demo-headers.conf;
-        add_header Cache-Control "public, max-age=3600";
+        add_header Cache-Control "public, max-age=31536000, immutable";
     }
 
     location ^~ /demos/rackdash/pyodide-314.0.8/ {
         include /etc/nginx/snippets/demo-headers.conf;
-        add_header Cache-Control "public, max-age=3600";
+        add_header Cache-Control "public, max-age=31536000, immutable";
         location ~ \.mjs$ { default_type text/javascript; }
     }
 
@@ -62,10 +63,11 @@ server {
         add_header Cache-Control "no-cache" always;
     }
 
-    # Versioned paths. No `always`, so a 404 during a rollout isn't marked cacheable.
+    # Versioned paths: the folder name changes with the contents, so keep them for a year.
+    # No `always`, so a 404 during a rollout isn't marked cacheable.
     location ^~ /demos/text-game/b/ {
         include /etc/nginx/snippets/game-headers.conf;
-        add_header Cache-Control "public, max-age=3600";
+        add_header Cache-Control "public, max-age=31536000, immutable";
     }
 
     # Pages name their stylesheet by version, so a page reused from cache brings back the old one.

@@ -43,6 +43,9 @@
   };
 
   const step = (command, nudge = NUDGES[command]) => ({ command, nudge });
+  // The game names the finished bot "player", which reads as the visitor, so the wording calls it their bot.
+  const label = (id) => (id === "pl" ? "your bot" : `the ${NAMES[id]}`);
+  const there = (id) => (id === "pl" ? "There's your bot. Pick it up." : `There's the ${NAMES[id]} you need.`);
 
   function next(state) {
     if (state.ask === "class") return step("warrior");
@@ -65,9 +68,9 @@
       if (where < now) {
         // A tool still in its own room isn't what the player missed: name the thing it unlocks.
         const missed = where === ROOMS.indexOf(HOME[wanted]) ? wanted : id;
-        return step("move backportal", `You left the ${NAMES[missed]} behind. Go back for it.`);
+        return step("move backportal", `You left ${label(missed)} behind. Go back for it.`);
       }
-      if (seenIn(id) === here) return step(`get ${NAMES[id]}`, HOME[id] === here ? undefined : `There's the ${NAMES[id]} you need.`);
+      if (seenIn(id) === here) return step(`get ${NAMES[id]}`, HOME[id] === here ? undefined : there(id));
       return LOCKED[id] ? step(LOCKED[id].use) : null;
     }
 

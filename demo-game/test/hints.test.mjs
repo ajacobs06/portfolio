@@ -78,6 +78,10 @@ test("a ring button dropped outside the ring is fetched", () => {
   assert.equal(step(state("fr", { inv: ["pl"], rooms }))[0], "move backportal");
   assert.equal(step(state("cw", { inv: ["pl"], rooms }))[0], "get button");
 });
+test("the bot is called your bot, since its game name is player", () => {
+  assert.deepEqual(step(state("fr", { rooms: { fr: { items: ["pl"] } } })), ["get player", "There's your bot. Pick it up."]);
+  assert.deepEqual(step(state("fr", { rooms: { fr: { items: [] }, cw: { items: ["ci", "pl"] } } })), ["move backportal", "You left your bot behind. Go back for it."]);
+});
 test("the street steps are skipped once the cash was dropped elsewhere", () => {
   const s = state("st", { inv: ["co"], equip: ["gu"], rooms: { ca: { items: ["wc"] } } });
   assert.equal(step(s)[0], "move streetportal");
