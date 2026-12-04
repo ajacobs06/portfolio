@@ -51,6 +51,23 @@ server {
         location ~ \.mjs$ { default_type text/javascript; }
     }
 
+    # Text game demo (built by demo-game/build.py).
+    location = /demos/text-game {
+        absolute_redirect off;
+        return 301 /demos/text-game/;
+    }
+
+    location ^~ /demos/text-game/ {
+        include /etc/nginx/snippets/game-headers.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Versioned paths. No `always`, so a 404 during a rollout isn't marked cacheable.
+    location ^~ /demos/text-game/b/ {
+        include /etc/nginx/snippets/game-headers.conf;
+        add_header Cache-Control "public, max-age=3600";
+    }
+
     # Pages name their stylesheet by version, so a page reused from cache brings back the old one.
     location / {
         expires -1;

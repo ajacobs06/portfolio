@@ -167,7 +167,54 @@ async function standalone() {
 }
 
 async function inPanel() {
-  // filled in when the demo joins the site
+  const FRAME = `document.querySelector("#sheet .demo iframe")`;
+  const headers = (await fetch(panel + "/")).headers;
+  check("the main page still refuses to be framed", headers.get("x-frame-options") === "DENY" && headers.get("content-security-policy").includes("frame-ancestors 'none'"));
+  const demoHeaders = (await fetch(panel + "/demos/text-game/")).headers;
+  check("the demo may be framed by the site only", demoHeaders.get("x-frame-options") === "SAMEORIGIN" && demoHeaders.get("content-security-policy").includes("frame-ancestors 'self'"));
+  const openCard = async (id) => { await js(`document.querySelector('[data-open="${id}"]').click()`); await sleep(800); };
+  // The pause lets the dialog's close event run before the test clicks again.
+  const closed = async () => {
+    const ok = await until(`!document.getElementById("sheet").open && !document.querySelector("#sheet iframe")`, 5000);
+    await sleep(300);
+    return ok;
+  };
+  const escape = async () => {
+    for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  };
+  for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
+    console.log(`== ${w}x${h}`);
+    D = "document"; requests.length = 0;
+    await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
+    await send("Page.navigate", { url: panel + "/" }); await sleep(1500);
+    check("nothing from the demo loads before the card opens", !requests.some((u) => u.includes("/demos/")));
+    await openCard("d-game");
+    D = `${FRAME}.contentDocument`;
+    await until(`!!${el("start")}`);
+    check("the frame is titled for the game", (await js(`${FRAME}.title`)) === "Text game demo");
+    await press("#start");
+    check("the game starts in the panel", await waiting(20000), logs.join(" | "));
+    await press("#chips button"); await press("#send"); await waiting();
+    check("it takes a command", (await output()).includes("You pick up: pendant"));
+    await sleep(500);
+    const m = await js(`(()=>{const s=document.getElementById("sheet"),f=${FRAME},d=f.contentDocument;return {over:s.scrollWidth-s.clientWidth,gap:Math.abs(f.clientHeight-d.getElementById("demo").getBoundingClientRect().height),inner:d.documentElement.scrollHeight-f.clientHeight,wide:d.documentElement.scrollWidth-f.clientWidth,after:!!(s.querySelectorAll(".block")[1].compareDocumentPosition(s.querySelector(".demo"))&4),heading:d.querySelector("h1").offsetHeight}})()`);
+    check("below How it works, fitted, with no inner scrollbar", m.after && m.over <= 0 && m.gap <= 2 && m.inner <= 1 && m.wide <= 0 && m.heading === 0, JSON.stringify(m));
+    await js(`document.querySelector("#sheet .demo").scrollIntoView({block:"start"})`); await sleep(400);
+    await shot(`panel-${w}.png`);
+    await js(`${FRAME}.contentWindow.marker = 1`); await press("#restart");
+    await until(`${FRAME}.contentWindow.marker === undefined && ${el("cmd")} && ${D}.documentElement.dataset.state === "waiting"`, 20000);
+    check("restart starts again inside the panel", (await output()).split("Game Start.").length === 2 && !(await output()).includes("pendant\n"));
+    await js(`${el("cmd")}.focus()`); await escape();
+    check("Escape inside the game closes the panel, even after a restart", await closed());
+    D = "document"; await openCard("d-game"); D = `${FRAME}.contentDocument`;
+    await until(`!!${el("start")}`);
+    check("reopening gives a fresh game", (await status()) === "idle");
+    D = "document"; await js(`document.querySelector("#sheet .x").click()`); await closed();
+    await openCard("d-rackdash");
+    check("the Rackdash panel keeps its title and start button", await until(`${FRAME}.title === "Rackdash demo" && !!${FRAME}.contentDocument.getElementById("start")`, 10000));
+    await js(`document.querySelector("#sheet .x").click()`); await closed();
+  }
+  check("no errors or security policy reports", logs.filter((l) => !l.includes("favicon")).length === 0, logs.join(" | "));
 }
 
 try { await (panel ? inPanel() : standalone()); }

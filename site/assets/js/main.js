@@ -68,9 +68,9 @@ $$("[data-open]").forEach(el=>el.addEventListener("click",()=>{
   demos.forEach(mount);
   if(!still.matches)sheet.animate([{transform:delta(),opacity:.3},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.22,1.12,.36,1)"});
 }));
-/* A live demo loads only while its panel is open: it is several megabytes and keeps running. */
+/* A live demo loads only while its panel is open: it keeps running until the panel closes. */
 function mount(box){
-  const f=document.createElement("iframe");f.title="Rackdash demo";
+  const f=document.createElement("iframe");f.title=box.dataset.title;
   f.addEventListener("load",()=>f.contentWindow.addEventListener("keydown",e=>{if(e.key==="Escape")close()}));
   f.src=box.dataset.demo;box.append(f);
 }
