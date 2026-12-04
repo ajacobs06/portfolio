@@ -148,6 +148,22 @@ async function standalone() {
   }
   check(`20 wandering players are guided to the end or told to restart (${results.done} finished, ${results.spent} told to restart)`, failures.length === 0 && results.done > 0, failures.slice(0, 3).join("\n---\n"));
 
+  // Tools carried into another room and dropped there.
+  const followUntil = async (done) => { for (let i = 0; i < 60 && !(await done()); i++) await follow(); };
+  const said = (line) => async () => (await output()).includes(line);
+  for (const [name, reach, then] of [
+    ["the key dropped in the classroom", said("> move welcomeportal"), ["get key", "get redbutton", "use redbutton on childsbedroom", "move bedroomportal", "drop key"]],
+    ["the finger dropped in the warehouse", said("> get finger"), ["move docksportal", "drop finger"]],
+    ["the finger taken back to the street", said("> get finger"), ["move backportal", "drop finger", "move streetportal"]],
+    ["the ring button taken back to the warehouse", said("> get button"), ["move backportal", "drop button"]],
+  ]) {
+    await fresh();
+    await followUntil(reach);
+    for (const line of then) await say(line);
+    const end = await autopilot(40);
+    check(`suggestions recover ${name}`, end === "done", end);
+  }
+
   check("no errors or security policy reports", logs.filter((l) => !l.includes("favicon")).length === 0, logs.join(" | "));
   await js(`window.gameCrash("test")`);
   check("a crash is explained", (await status()) === "failed" && (await js(`${el("note")}.textContent`)) === "Something went wrong. Press Restart." && (await js(`${el("cmd")}.disabled`)));

@@ -53,17 +53,22 @@
     const carried = (id) => state.inv.includes(id) || state.equip.includes(id);
     const seenIn = (id) => ROOMS.find((r) => state.rooms[r].items.includes(id) || state.rooms[r].equip.includes(id));
     const open = (room, exit) => state.rooms[room].exits.includes(exit);
+    // While something is still hidden and its tool isn't carried, the tool is what to go after.
+    const target = (id) => (LOCKED[id] && !seenIn(id) && !carried(LOCKED[id].tool) ? LOCKED[id].tool : id);
     const at = (id) => ROOMS.indexOf(seenIn(id) || HOME[id]);
 
     // The step towards picking something up, or null if it lies further ahead.
-    function fetch(id) {
+    function fetch(wanted) {
+      const id = target(wanted);
       const where = at(id);
       if (where > now) return null;
-      if (where < now) return step("move backportal", `You left the ${NAMES[id]} behind. Go back for it.`);
+      if (where < now) {
+        // A tool still in its own room isn't what the player missed: name the thing it unlocks.
+        const missed = where === ROOMS.indexOf(HOME[wanted]) ? wanted : id;
+        return step("move backportal", `You left the ${NAMES[missed]} behind. Go back for it.`);
+      }
       if (seenIn(id) === here) return step(`get ${NAMES[id]}`, HOME[id] === here ? undefined : `There's the ${NAMES[id]} you need.`);
-      const lock = LOCKED[id];
-      if (!lock) return null;
-      return carried(lock.tool) ? step(lock.use) : fetch(lock.tool);
+      return LOCKED[id] ? step(LOCKED[id].use) : null;
     }
 
     function forward() {
@@ -78,14 +83,16 @@
     if (carried("js") && carried("an") && now >= ROOMS.indexOf("cl")) return step("combine joystick antenna");
 
     let wanted = [];
-    if (!carried("pl")) {
+    if (carried("pl")) {
+      if (!carried("sf")) wanted = ["sf"];
+    } else {
       if (seenIn("pl")) wanted = ["pl"];
       else {
         if (!carried("co")) wanted.push(...(seenIn("co") ? ["co"] : ["js", "an"].filter((id) => !carried(id))));
         if (!carried("ro")) wanted.push(...(seenIn("ro") ? ["ro"] : ["rb", "ci"].filter((id) => !carried(id))));
       }
     }
-    const due = wanted.filter((id) => at(id) <= now).sort((a, b) => at(a) - at(b));
+    const due = wanted.filter((id) => at(target(id)) <= now).sort((a, b) => at(target(a)) - at(target(b)));
     for (const id of due) {
       const found = fetch(id);
       if (found) return found;

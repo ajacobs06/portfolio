@@ -59,6 +59,25 @@ test("a key dropped further ahead is reached by going forward", () => {
   const s = state("cb", { rooms: { cb: { equip: ["bu"], exits: ["cbp"] }, cl: { equip: ["k0"] } } });
   assert.equal(step(s)[0], "move bedroomportal");
 });
+test("a key dropped in the classroom is picked up there, not walked away from", () => {
+  const s = state("cl", { equip: ["bu"], rooms: { cb: { equip: [], exits: ["cbp"] }, cl: { equip: ["k0"] } } });
+  assert.deepEqual(step(s), ["get key", "There's the key you need."]);
+});
+test("a finger dropped further ahead is fetched before returning to the docks", () => {
+  const rooms = { do: { equip: [] }, cw: { items: ["ci"], equip: ["fi"] } };
+  assert.equal(step(state("do", { inv: ["co"], rooms }))[0], "move docksportal");
+  assert.equal(step(state("cw", { inv: ["co"], rooms }))[0], "get finger");
+});
+test("a finger dropped behind sends the player back for it", () => {
+  const rooms = { do: { equip: [] }, st: { equip: ["gu", "fi"] } };
+  assert.deepEqual(step(state("do", { inv: ["co"], rooms })), ["move backportal", "You left the finger behind. Go back for it."]);
+  assert.equal(step(state("st", { inv: ["co"], rooms }))[0], "get finger");
+});
+test("a ring button dropped outside the ring is fetched", () => {
+  const rooms = { fr: { equip: [] }, cw: { items: [], equip: ["sf"] } };
+  assert.equal(step(state("fr", { inv: ["pl"], rooms }))[0], "move backportal");
+  assert.equal(step(state("cw", { inv: ["pl"], rooms }))[0], "get button");
+});
 test("the street steps are skipped once the cash was dropped elsewhere", () => {
   const s = state("st", { inv: ["co"], equip: ["gu"], rooms: { ca: { items: ["wc"] } } });
   assert.equal(step(s)[0], "move streetportal");
