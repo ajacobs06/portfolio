@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text game demo · Arthur Jacobs</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{b}/game.css">
+</head>
+<body>
+<main id="demo">
+  <header>
+    <a class="back" href="/">← Back to the portfolio</a>
+    <h1>Text-based game</h1>
+  </header>
+
+  <div id="intro">
+    <div class="window picture">
+      <img id="poster" src="{b}/poster.png" alt="" width="1024" height="600">
+      <div class="cover">
+        <button id="start" class="btn pri" type="button">Tap to start</button>
+        <p id="loading" role="status" hidden>Starting the game</p>
+      </div>
+    </div>
+    <p id="fallback" role="alert" hidden>The game couldn't load. <a href="https://github.com/ajacobs06/Text-Based-Game" target="_blank" rel="noopener">The source is on GitHub.</a></p>
+  </div>
+
+  <div id="play" hidden>
+    <p id="how">You're an agent chasing an escaped bot fighter. Explore, collect parts, build a robot and win the fight. Tap a suggestion or type your own, then press Enter.</p>
+    <div class="window">
+      <button id="restart" type="button">Restart</button>
+      <pre id="out" tabindex="0" role="log" aria-label="Game"></pre>
+    </div>
+    <p id="note" role="alert" hidden></p>
+    <div class="bar">
+      <input id="cmd" type="text" placeholder="Type a command" aria-label="Command" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send">
+      <button id="send" class="btn pri" type="button">Send</button>
+    </div>
+    <div class="row">
+      <div id="chips" class="chips"></div>
+      <button id="hint" class="btn" type="button">Hint</button>
+    </div>
+    <div id="hintbox" aria-live="polite" hidden>
+      <span id="hinttext"></span>
+      <button id="showme" class="btn" type="button">Show me</button>
+      <span id="offer" class="chips"></span>
+    </div>
+  </div>
+</main>
+<script src="{b}/game.js"></script>
+</body>
+</html>

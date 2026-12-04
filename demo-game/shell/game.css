@@ -1,0 +1,34 @@
+:root { color-scheme: light; --ink: #1d1d1f; --dim: #515156; --bg: #f2f3f7; --chip: rgb(120 120 128 / .14); --blue: #0071e3; --screen: #16171c; --text: #e9eaf0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+header { margin-bottom: 12px; }
+header h1 { font-size: 24px; margin-top: 8px; }
+a { color: var(--blue); }
+.window { position: relative; background: var(--screen); color: var(--text); border-radius: 16px; overflow: hidden; }
+.picture { aspect-ratio: 1024 / 600; }
+#poster { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px; background: rgb(22 23 28 / .55); }
+#loading { color: #fff; }
+#fallback, #note { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: #fff6d6; }
+#how { margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; background: rgb(0 113 227 / .09); }
+#restart { position: absolute; top: 8px; right: 10px; z-index: 1; font: 600 12px/1 inherit; font-family: inherit; min-height: 30px; padding: 0 12px; border: 0; border-radius: 99px; background: #33353f; color: var(--text); cursor: pointer; }
+#out { height: 340px; overflow: auto; overscroll-behavior: contain; margin-top: 44px; padding: 0 14px 14px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 5px 5px 16px; background: #fff; border: 1px solid #d6d7de; border-radius: 99px; }
+.bar:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
+/* 16px stops iOS zooming into the box. */
+#cmd { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 16px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.btn { font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; min-height: 38px; padding: 0 17px; border: 0; border-radius: 99px; background: var(--chip); color: var(--ink); cursor: pointer; }
+.btn.pri { background: var(--blue); color: #fff; }
+button:disabled, input:disabled { opacity: .45; cursor: default; }
+button:focus-visible, a:focus-visible, #out:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.row .chips { flex: 1; min-width: 0; }
+.chips button { font: 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 38px; padding: 6px 13px; border: 0; border-radius: 99px; background: var(--chip); color: var(--ink); cursor: pointer; }
+#hintbox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 14px; border-radius: 12px; background: #fff6d6; }
+#offer:empty { display: none; }
+.embed, .embed body { background: transparent; }
+.embed main { max-width: none; padding: 0; }
+.embed header { display: none; }
