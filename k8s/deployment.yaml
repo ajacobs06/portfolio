@@ -27,7 +27,7 @@ spec:
               app: portfolio
       containers:
         - name: portfolio
-          image: ghcr.io/ajacobs06/portfolio:c0346fb4624cc6743527f4095984ab8278313fe9
+          image: ghcr.io/ajacobs06/portfolio:2afdbe7af5fd2ac8ad43cbc434cc2e3d035a9300
           ports:
             - containerPort: 80
           env:
