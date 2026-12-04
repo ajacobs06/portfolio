@@ -1,6 +1,7 @@
 /* ajacobs.dev: progressive enhancement. The page's text reads without this file. */
 (() => {
 "use strict";
+document.documentElement.classList.add("js");
 const $=(s,el=document)=>el.querySelector(s),$$=(s,el=document)=>Array.from(el.querySelectorAll(s));
 const still=matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -57,10 +58,10 @@ slider($(".seg"),filters,"white",()=>$('.seg button[aria-pressed="true"]'));
 const sheet=$("#sheet");let from=null,closing=false;
 const delta=()=>{const a=from.getBoundingClientRect(),b=sheet.getBoundingClientRect();return `translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width},${a.height/b.height})`};
 $$("[data-open]").forEach(el=>el.addEventListener("click",()=>{
-  const tpl=document.getElementById(el.dataset.open);if(!tpl||!sheet.showModal)return;
+  const src=document.getElementById(el.dataset.open);if(!src||!sheet.showModal)return;
   from=el;
   sheet.innerHTML='<div class="grab"></div><button type="button" class="x" aria-label="Close">×</button>';
-  sheet.append(tpl.content.cloneNode(true));
+  sheet.append(...Array.from(src.childNodes,n=>n.cloneNode(true)));
   sheet.setAttribute("aria-label",$("h3",sheet).textContent);
   sheet.showModal();sheet.scrollTop=0;document.body.classList.add("open");
   if(!still.matches)sheet.animate([{transform:delta(),opacity:.3},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.22,1.12,.36,1)"});
@@ -73,10 +74,10 @@ function close(){
   closing=true;
   sheet.animate([{transform:"none",opacity:1},{transform:delta(),opacity:0}],{duration:260,easing:"cubic-bezier(.4,0,.2,1)"}).onfinish=done;
 }
-sheet.addEventListener("click",e=>{
-  const r=sheet.getBoundingClientRect();
-  if(e.target.closest(".x")||(e.target===sheet&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)))close();
-});
+const outside=e=>{const r=sheet.getBoundingClientRect();return e.target===sheet&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+let pressedOutside=false;
+sheet.addEventListener("pointerdown",e=>{pressedOutside=outside(e)});
+sheet.addEventListener("click",e=>{if(e.target.closest(".x")||(pressedOutside&&outside(e)))close()});
 sheet.addEventListener("cancel",e=>{e.preventDefault();close()});
 sheet.addEventListener("close",()=>{document.body.classList.remove("open");closing=false});
 
@@ -126,14 +127,16 @@ function draw(){
 function loop(){raf=0;draw();if(onScreen&&!document.hidden&&(packets.length||heat.some(v=>v>.01))&&!still.matches)raf=requestAnimationFrame(loop)}
 function wake(){if(!raf)raf=requestAnimationFrame(loop)}
 
-const readout=$("#readout");
+const readout=$("#readout"),idle=readout.textContent;
+let inFlight=false;
 let lastPing=-Infinity;
 function ping(){
   const t0=performance.now();
-  if(t0-lastPing<2000)return; /* one trail at a time: a trail takes about 1.7s to reach its node */
-  lastPing=t0;
-  fetch("/served-by",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
-    if(!d||!d.node||!d.pod||d.node.includes("$"))return;
+  if(inFlight||t0-lastPing<2000)return; /* one trail at a time: a trail takes about 1.7s to reach its node */
+  lastPing=t0;inFlight=true;
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),8000);
+  fetch("/served-by",{cache:"no-store",signal:stop.signal}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||!d.node||!d.pod||d.node.includes("$")){readout.textContent=idle;return}
     const ms=Math.max(1,Math.round(performance.now()-t0)),col=seat(d.pod,d.node);
     tunnel=tunnel===1?2:1; /* the browser cannot tell which replica carried it, so no text claims one */
     const path=[0,tunnel,3,4+col,7+col];
@@ -141,7 +144,7 @@ function ping(){
     const b=t=>{const e=document.createElement("b");e.textContent=t;return e};
     readout.textContent="";readout.append(b(ms+" ms"),", answered by ",b("pod "+d.pod.split("-").pop())," on ",b(COLS[col]));
     wake();
-  }).catch(()=>{});
+  }).catch(()=>{readout.textContent=idle}).finally(()=>{clearTimeout(timer);inFlight=false});
 }
 const poll=()=>{if(onScreen&&!document.hidden)ping()};
 if("IntersectionObserver" in window)new IntersectionObserver(es=>{onScreen=es[0].isIntersecting;if(onScreen)wake()}).observe(cv);

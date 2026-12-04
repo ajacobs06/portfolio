@@ -50,7 +50,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin:64px 4px 18px}
 .head h2,.contact h2{font-size:34px;letter-spacing:-.03em}
 .head h2,.contact{scroll-margin-top:100px}
-.seg{display:flex;padding:4px;border-radius:99px}
+.seg{display:flex;padding:4px;border-radius:99px;position:relative}
 .seg button{font:600 13px inherit;font-family:inherit;border:0;background:transparent;color:var(--dim);padding:8px 16px;border-radius:99px;cursor:pointer}
 
 .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
@@ -58,7 +58,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .card.full{grid-column:span 6}
 .card[hidden]{display:none}
 button.card{cursor:pointer;transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .25s}
-button.card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(20,25,60,.16)}
+@media(hover:hover){button.card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(20,25,60,.16)}}
 button.card:active{transform:scale(.97)}
 .k{font-size:12px;font-weight:600;color:var(--faint);display:flex;gap:7px;align-items:center}
 .t{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.18}
@@ -91,7 +91,7 @@ button.row:focus-visible{outline-offset:-3px}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--faint);font-size:12.5px;margin-top:28px;padding:0 8px}
 .foot a{color:inherit}
 
-dialog{margin:auto;width:min(820px,94vw);max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:36px;padding:14px 32px 32px;color:var(--ink);background:rgba(255,255,255,.72);backdrop-filter:blur(44px) saturate(190%);-webkit-backdrop-filter:blur(44px) saturate(190%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 40px 100px rgba(0,0,0,.35)}
+dialog{margin:auto;width:min(820px,94vw);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:36px;padding:14px 32px 32px;color:var(--ink);background:rgba(255,255,255,.72);backdrop-filter:blur(44px) saturate(190%);-webkit-backdrop-filter:blur(44px) saturate(190%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 40px 100px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(12,14,28,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .grab{width:38px;height:5px;border-radius:9px;background:var(--faint);opacity:.45;margin:0 auto 22px}
 .x{position:sticky;float:right;top:4px;margin-right:-14px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(235,235,240,.9);color:var(--ink);font-size:19px;cursor:pointer;z-index:2}
@@ -103,6 +103,13 @@ dialog>.chips{margin-top:18px}
 .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .flow span{padding:10px 14px;border-radius:14px;background:rgba(0,113,227,.1);color:var(--ink);font-weight:600;font-size:13.5px}
 .flow i{font-style:normal;color:var(--faint)}
+
+/* breakdowns: copied into the panel by script, listed under the page without it */
+.js .details{display:none}
+.details{width:min(1040px,94vw);margin:0 auto 40px;display:grid;gap:14px}
+.detail{padding:28px}.detail>.chips{margin-top:14px}.detail h3{font-size:26px;margin-top:6px}
+html:not(.js) .more,html:not(.js) .row i,html:not(.js) .seg,html:not(.js) .map{display:none}
+html:not(.js) button.card,html:not(.js) button.row{pointer-events:none}
 
 /* one highlight per group that glides between items */
 .slide{isolation:isolate}.ctas.slide{position:relative}
