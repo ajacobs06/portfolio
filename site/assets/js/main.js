@@ -66,6 +66,7 @@ $$("[data-open]").forEach(el=>el.addEventListener("click",()=>{
   const demos=$$("[data-demo]",sheet);sheet.classList.toggle("wide",demos.length>0);
   sheet.showModal();sheet.scrollTop=0;document.body.classList.add("open");
   demos.forEach(mount);
+  if(el.classList.contains("try")&&demos.length)demos[0].scrollIntoView({block:"start"});
   if(!still.matches)sheet.animate([{transform:delta(),opacity:.3},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.22,1.12,.36,1)"});
 }));
 /* A live demo loads only while its panel is open: it keeps running until the panel closes. */
